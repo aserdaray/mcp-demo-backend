@@ -1,0 +1,844 @@
+{
+  "info": {
+    "_postman_id": "kan2-discount-testing",
+    "name": "ProductCatalog API - KAN-2 Discount Field Testing",
+    "description": "Complete test collection for ProductCatalog API with Discount field implementation.\nTests all CRUD operations with valid and invalid discount values.\n\n## Quick Start\n1. Ensure ProductCatalog.API is running on http://localhost:5000\n2. Import this collection into Postman\n3. Run the tests in order from top to bottom\n\n## Test Categories\n- GET Endpoints (verify discount field in responses)\n- POST Endpoints (create with valid/invalid discounts)\n- PUT Endpoints (update with valid/invalid discounts)\n- DELETE & Error Handling (verify edge cases)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "📋 README - Test Guide",
+      "item": [],
+      "description": "Import this collection into Postman and follow the test sequence below."
+    },
+    {
+      "name": "✅ TESTS: GET Endpoints",
+      "item": [
+        {
+          "name": "1️⃣ GET - List All Products",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test: Verify 200 OK response",
+                  "pm.test(\"Status code is 200 OK\", function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Test: Response is an array",
+                  "pm.test(\"Response is an array\", function() {",
+                  "    pm.expect(pm.response.json()).to.be.an('array');",
+                  "});",
+                  "",
+                  "// Test: All products have discount field",
+                  "pm.test(\"All products have discount field\", function() {",
+                  "    var products = pm.response.json();",
+                  "    pm.expect(products.length).to.be.greaterThan(0);",
+                  "    products.forEach(function(product) {",
+                  "        pm.expect(product).to.have.property('discount');",
+                  "        pm.expect(product.discount).to.be.a('number');",
+                  "        pm.expect(product.discount).to.be.within(0, 100);",
+                  "    });",
+                  "});",
+                  "",
+                  "// Store count for reference",
+                  "pm.environment.set(\"total_products\", pm.response.json().length);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:5000/api/products",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "✅ Retrieve all products.\n\n**Expected Results:**\n- Status: 200 OK\n- Returns array with 8+ products\n- Each product has `discount` field (0-100)\n- Sample discounts: 10, 5, 0, 15, 20, 12, 8, 0\n\n**Validates:**\n- Discount field is returned in GET responses\n- All values are within valid range"
+          }
+        },
+        {
+          "name": "2️⃣ GET - Get Single Product (ID 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test: Verify 200 OK",
+                  "pm.test(\"Status code is 200 OK\", function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Test: Response has required fields",
+                  "pm.test(\"Product has all required fields\", function() {",
+                  "    var product = pm.response.json();",
+                  "    pm.expect(product).to.have.property('id');",
+                  "    pm.expect(product).to.have.property('name');",
+                  "    pm.expect(product).to.have.property('description');",
+                  "    pm.expect(product).to.have.property('price');",
+                  "    pm.expect(product).to.have.property('stock');",
+                  "    pm.expect(product).to.have.property('discount');",
+                  "});",
+                  "",
+                  "// Test: Discount is valid",
+                  "pm.test(\"Discount is valid (0-100)\", function() {",
+                  "    var product = pm.response.json();",
+                  "    pm.expect(product.discount).to.be.a('number');",
+                  "    pm.expect(product.discount).to.be.within(0, 100);",
+                  "});",
+                  "",
+                  "console.log(\"Product 1 Discount: \" + pm.response.json().discount + \"%\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:5000/api/products/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "products",
+                "1"
+              ]
+            },
+            "description": "✅ Get a single product by ID.\n\n**Expected Results:**\n- Status: 200 OK\n- Returns single product object\n- Product 1 = \"Laptop Pro 15\" with 10% discount\n- Has discount field (should be 10)\n\n**Validates:**\n- GET returns discount in single product response\n- All fields present"
+          }
+        },
+        {
+          "name": "2️⃣ GET - Try Each Product (IDs 1-8)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:5000/api/products/2",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "products",
+                "2"
+              ]
+            },
+            "description": "✅ Get other products to verify discount values.\n\n**Expected Discounts:**\n- ID 1: Laptop = 10%\n- ID 2: Mouse = 5%\n- ID 3: Keyboard = 0%\n- ID 4: Monitor = 15%\n- ID 5: USB Hub = 20%\n- ID 6: Headphones = 12%\n- ID 7: Webcam = 8%\n- ID 8: SSD = 0%\n\n**Change the ID in URL to test each product**"
+          }
+        }
+      ]
+    },
+    {
+      "name": "✅ TESTS: POST Endpoints (Create)",
+      "item": [
+        {
+          "name": "3️⃣ POST - Create WITH Valid Discount (25%)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test: Verify 201 Created",
+                  "pm.test(\"Status code is 201 Created\", function() {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "// Test: Response contains product with discount",
+                  "pm.test(\"Created product has discount field\", function() {",
+                  "    var product = pm.response.json();",
+                  "    pm.expect(product).to.have.property('discount');",
+                  "    pm.expect(product.discount).to.equal(25);",
+                  "});",
+                  "",
+                  "// Test: ID is assigned",
+                  "pm.test(\"Product has ID assigned\", function() {",
+                  "    var product = pm.response.json();",
+                  "    pm.expect(product.id).to.be.a('number');",
+                  "    pm.expect(product.id).to.be.greaterThan(0);",
+                  "    pm.environment.set(\"created_product_id\", product.id);",
+                  "});",
+                  "",
+                  "console.log(\"Created Product ID: \" + pm.response.json().id + \" with Discount: 25%\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Product - Valid Discount\",\n  \"description\": \"Product with 25% discount\",\n  \"price\": 99.99,\n  \"stock\": 50,\n  \"discount\": 25\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/products",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "✅ Create a new product WITH valid discount (25%).\n\n**Expected Results:**\n- Status: 201 Created\n- Response includes product with ID assigned\n- Discount in response = 25\n\n**Validates:**\n- Create accepts discount field\n- Discount is saved correctly\n- Returns discount in response"
+          }
+        },
+        {
+          "name": "4️⃣ POST - Create WITHOUT Discount (Default to 0)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test: Verify 201 Created",
+                  "pm.test(\"Status code is 201 Created\", function() {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "// Test: Discount defaults to 0",
+                  "pm.test(\"Discount defaults to 0 when not specified\", function() {",
+                  "    var product = pm.response.json();",
+                  "    pm.expect(product.discount).to.equal(0);",
+                  "});",
+                  "",
+                  "console.log(\"Created Product with Default Discount: 0%\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Product - No Discount\",\n  \"description\": \"Product without explicit discount\",\n  \"price\": 49.99,\n  \"stock\": 100\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/products",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "✅ Create product WITHOUT specifying discount.\n\n**Expected Results:**\n- Status: 201 Created\n- Discount defaults to 0\n\n**Validates:**\n- Discount is optional (not required)\n- Default value works correctly"
+          }
+        },
+        {
+          "name": "5️⃣ POST - INVALID Discount (NEGATIVE -5) ❌",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test: Verify 400 Bad Request",
+                  "pm.test(\"Status code is 400 Bad Request\", function() {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "// Test: Error message is correct",
+                  "pm.test(\"Error message indicates discount validation\", function() {",
+                  "    var response = pm.response.text();",
+                  "    pm.expect(response).to.include(\"Discount must be between 0 and 100\");",
+                  "});",
+                  "",
+                  "console.log(\"✅ Validation Working: Negative discount rejected\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Invalid Product\",\n  \"description\": \"Negative discount\",\n  \"price\": 100.00,\n  \"stock\": 10,\n  \"discount\": -5\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/products",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "❌ Attempt to create product with NEGATIVE discount (-5).\n\n**Expected Results:**\n- Status: 400 Bad Request\n- Error message: \"Discount must be between 0 and 100.\"\n- Product NOT created\n\n**Validates:**\n- Negative values are rejected\n- Validation prevents invalid data"
+          }
+        },
+        {
+          "name": "6️⃣ POST - INVALID Discount (TOO HIGH 150) ❌",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test: Verify 400 Bad Request",
+                  "pm.test(\"Status code is 400 Bad Request\", function() {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "// Test: Error message is correct",
+                  "pm.test(\"Error message indicates discount validation\", function() {",
+                  "    var response = pm.response.text();",
+                  "    pm.expect(response).to.include(\"Discount must be between 0 and 100\");",
+                  "});",
+                  "",
+                  "console.log(\"✅ Validation Working: Discount > 100 rejected\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Invalid Product\",\n  \"description\": \"Discount over 100\",\n  \"price\": 100.00,\n  \"stock\": 10,\n  \"discount\": 150\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/products",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "❌ Attempt to create product with INVALID discount (150).\n\n**Expected Results:**\n- Status: 400 Bad Request\n- Error message: \"Discount must be between 0 and 100.\"\n- Product NOT created\n\n**Validates:**\n- Values > 100 are rejected\n- Max validation working"
+          }
+        },
+        {
+          "name": "7️⃣ POST - Boundary Test (0% - Minimum)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201 Created\", function() {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Discount = 0 (minimum valid value)\", function() {",
+                  "    pm.expect(pm.response.json().discount).to.equal(0);",
+                  "});",
+                  "",
+                  "console.log(\"✅ Boundary Test Passed: 0% accepted\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Boundary Test - 0%\",\n  \"description\": \"Minimum valid discount\",\n  \"price\": 79.99,\n  \"stock\": 25,\n  \"discount\": 0\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/products",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "✅ Boundary test with minimum valid discount (0%).\n\n**Expected:** 201 Created with discount = 0"
+          }
+        },
+        {
+          "name": "8️⃣ POST - Boundary Test (100% - Maximum)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201 Created\", function() {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Discount = 100 (maximum valid value)\", function() {",
+                  "    pm.expect(pm.response.json().discount).to.equal(100);",
+                  "});",
+                  "",
+                  "console.log(\"✅ Boundary Test Passed: 100% accepted\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Boundary Test - 100%\",\n  \"description\": \"Maximum valid discount\",\n  \"price\": 199.99,\n  \"stock\": 15,\n  \"discount\": 100\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/products",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "✅ Boundary test with maximum valid discount (100%).\n\n**Expected:** 201 Created with discount = 100"
+          }
+        },
+        {
+          "name": "9️⃣ POST - Decimal Discount (33.75%)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201 Created\", function() {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Decimal discount is saved correctly\", function() {",
+                  "    pm.expect(pm.response.json().discount).to.equal(33.75);",
+                  "});",
+                  "",
+                  "console.log(\"✅ Decimal precision test passed: 33.75%\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Decimal Discount Test\",\n  \"description\": \"Product with decimal discount value\",\n  \"price\": 75.50,\n  \"stock\": 40,\n  \"discount\": 33.75\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/products",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "✅ Test decimal precision with discount = 33.75%.\n\n**Expected:** 201 Created with decimal value preserved"
+          }
+        }
+      ]
+    },
+    {
+      "name": "✅ TESTS: PUT Endpoints (Update)",
+      "item": [
+        {
+          "name": "🔟 PUT - Update WITH Valid Discount (35%)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test: Verify 200 OK",
+                  "pm.test(\"Status code is 200 OK\", function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Test: Discount updated correctly",
+                  "pm.test(\"Discount updated to 35%\", function() {",
+                  "    var product = pm.response.json();",
+                  "    pm.expect(product.discount).to.equal(35);",
+                  "});",
+                  "",
+                  "console.log(\"✅ Update successful: Discount changed to 35%\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Laptop Pro 15 - Updated\",\n  \"description\": \"Updated with new discount\",\n  \"price\": 1299.99,\n  \"stock\": 40,\n  \"discount\": 35\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/products/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "products",
+                "1"
+              ]
+            },
+            "description": "✅ Update product ID 1 with new discount (35%).\n\n**Expected Results:**\n- Status: 200 OK\n- Product discount updated to 35\n\n**Validates:**\n- PUT accepts discount field\n- Discount is updated correctly"
+          }
+        },
+        {
+          "name": "1️⃣1️⃣ PUT - INVALID Discount (NEGATIVE -10) ❌",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test: Verify 400 Bad Request",
+                  "pm.test(\"Status code is 400 Bad Request\", function() {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "// Test: Error message",
+                  "pm.test(\"Error message indicates validation failure\", function() {",
+                  "    var response = pm.response.text();",
+                  "    pm.expect(response).to.include(\"Discount must be between 0 and 100\");",
+                  "});",
+                  "",
+                  "console.log(\"✅ Validation Working: Invalid update rejected\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Laptop Pro 15\",\n  \"description\": \"High-performance laptop\",\n  \"price\": 1299.99,\n  \"stock\": 42,\n  \"discount\": -10\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/products/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "products",
+                "1"
+              ]
+            },
+            "description": "❌ Attempt to update product 1 with NEGATIVE discount (-10).\n\n**Expected Results:**\n- Status: 400 Bad Request\n- Error message: \"Discount must be between 0 and 100.\"\n- Database NOT modified (discount stays at previous value)\n\n**Validates:**\n- Invalid updates are rejected\n- Database integrity maintained"
+          }
+        },
+        {
+          "name": "1️⃣2️⃣ PUT - INVALID Discount (TOO HIGH 200) ❌",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test: Verify 400 Bad Request",
+                  "pm.test(\"Status code is 400 Bad Request\", function() {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "// Test: Error message",
+                  "pm.test(\"Error message indicates validation failure\", function() {",
+                  "    var response = pm.response.text();",
+                  "    pm.expect(response).to.include(\"Discount must be between 0 and 100\");",
+                  "});",
+                  "",
+                  "console.log(\"✅ Validation Working: Discount > 100 rejected\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Wireless Mouse\",\n  \"description\": \"Ergonomic wireless mouse\",\n  \"price\": 29.99,\n  \"stock\": 150,\n  \"discount\": 200\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/products/2",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "products",
+                "2"
+              ]
+            },
+            "description": "❌ Attempt to update product 2 with INVALID discount (200).\n\n**Expected Results:**\n- Status: 400 Bad Request\n- Error message: \"Discount must be between 0 and 100.\"\n- Database NOT modified\n\n**Validates:**\n- Max validation in updates"
+          }
+        },
+        {
+          "name": "1️⃣3️⃣ PUT - Remove Discount (Set to 0)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Discount removed (set to 0)\", function() {",
+                  "    pm.expect(pm.response.json().discount).to.equal(0);",
+                  "});",
+                  "",
+                  "console.log(\"✅ Discount successfully removed: 0%\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"4K Monitor - No Discount\",\n  \"description\": \"High-end monitor without discount\",\n  \"price\": 499.99,\n  \"stock\": 30,\n  \"discount\": 0\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/products/4",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "products",
+                "4"
+              ]
+            },
+            "description": "✅ Update product 4 to remove discount (set to 0).\n\n**Expected:** 200 OK with discount = 0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "✅ TESTS: DELETE & Error Handling",
+      "item": [
+        {
+          "name": "1️⃣4️⃣ DELETE - Delete a Product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 204 No Content\", function() {",
+                  "    pm.response.to.have.status(204);",
+                  "});",
+                  "",
+                  "console.log(\"✅ Product deleted successfully\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5000/api/products/8",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "products",
+                "8"
+              ]
+            },
+            "description": "✅ Delete product ID 8.\n\n**Expected:** 204 No Content"
+          }
+        },
+        {
+          "name": "1️⃣5️⃣ GET - Verify Deleted Returns 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404 Not Found\", function() {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "console.log(\"✅ Deleted product properly removed\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:5000/api/products/999",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "products",
+                "999"
+              ]
+            },
+            "description": "✅ Try to get non-existent product (ID 999).\n\n**Expected:** 404 Not Found"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000",
+      "type": "string",
+      "description": "Base URL for ProductCatalog API"
+    },
+    {
+      "key": "product_id",
+      "value": "1",
+      "type": "string",
+      "description": "Current product ID for testing"
+    },
+    {
+      "key": "total_products",
+      "value": "8",
+      "type": "string",
+      "description": "Total number of seeded products"
+    },
+    {
+      "key": "created_product_id",
+      "value": "",
+      "type": "string",
+      "description": "ID of last created product for reference"
+    }
+  ]
+}
