@@ -26,6 +26,11 @@ public class ProductsController(AppDbContext db) : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] Product product)
     {
+        if (!product.IsDiscountValid())
+        {
+            return BadRequest("Discount must be between 0 and 100.");
+        }
+
         product.Id = 0;
         db.Products.Add(product);
         await db.SaveChangesAsync();
@@ -38,10 +43,16 @@ public class ProductsController(AppDbContext db) : ControllerBase
         var existing = await db.Products.FindAsync(id);
         if (existing is null) return NotFound();
 
+        if (!product.IsDiscountValid())
+        {
+            return BadRequest("Discount must be between 0 and 100.");
+        }
+
         existing.Name = product.Name;
         existing.Description = product.Description;
         existing.Price = product.Price;
         existing.Stock = product.Stock;
+        existing.Discount = product.Discount;
 
         await db.SaveChangesAsync();
         return Ok(existing);
